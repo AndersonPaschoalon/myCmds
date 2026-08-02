@@ -1,0 +1,141 @@
+from pathlib import Path
+
+from .cli import parse_args
+from .comparer import compare
+from .differ import discover_diff_tools, run_modified_files
+from .scanner import scan_directory
+from .terminal import Terminal
+
+
+def validate_directory(
+    path: Path,
+    name: str,
+) -> None:
+
+    if not path.exists():
+        raise FileNotFoundError(
+            f"{name}: '{path}' não existe."
+        )
+
+    if not path.is_dir():
+        raise NotADirectoryError(
+            f"{name}: '{path}' não é um diretório."
+        )
+
+
+def main():
+
+    args = parse_args()
+
+    base = args.base.resolve()
+    compare_path = args.compare.resolve()
+
+    validate_directory(base, "Base")
+    validate_directory(compare_path, "Compare")
+
+    terminal = Terminal()
+
+    terminal.header("CompareFS")
+
+    terminal.info(f"Base    : {base}")
+    terminal.info(f"Compare : {compare_path}")
+
+    #
+    # Scanner
+    #
+
+    terminal.section("Criando snapshots")
+
+    snapshot_base = scan_directory(base)
+
+    snapshot_compare = scan_directory(compare_path)
+
+    terminal.success(
+        "Snapshots criados com sucesso."
+    )
+
+    #
+    # Comparação
+    #
+
+    terminal.section("Comparando diretórios")
+
+    result = compare(
+        snapshot_base,
+        snapshot_compare,
+    )
+
+    terminal.success(
+        "Comparação concluída."
+    )
+
+    #
+    # Etapa 1
+    #
+
+    if terminal.confirm(
+        "Executar comparação de diretórios?"
+    ):
+
+        terminal.show_directories(result)
+
+    #
+    # Etapa 2
+    #
+
+    if terminal.confirm(
+        "Executar comparação de arquivos?"
+    ):
+
+        terminal.show_files(result)
+
+    #
+    # Etapa 3.1
+    #
+
+    if terminal.confirm(
+        "Executar comparação de conteúdo?"
+    ):
+
+        terminal.show_content(result)
+
+    #
+    # Etapa 3.2
+    #
+
+    if result.modified_count:
+
+        if terminal.confirm(
+            "Executar diff dos arquivos modificados?"
+        ):
+
+            tools = discover_diff_tools()
+
+            if not tools:
+
+                terminal.error(
+                    "Nenhuma diff-tool encontrada."
+                )
+
+                return
+
+            selected_name = terminal.choose(
+                "Escolha a ferramenta de diff",
+                [
+                    tool.name
+                    for tool in tools
+                ],
+            )
+
+            selected_tool = next(
+                tool
+                for tool in tools
+                if tool.name == selected_name
+            )
+
+            run_modified_files(
+                result,
+                selected_tool,
+            )
+
+    terminal.show_summary(result)
