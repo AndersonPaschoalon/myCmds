@@ -2,7 +2,9 @@ from pathlib import Path
 
 from .cli import parse_args
 from .comparer import compare
+from .copier import copy_added_files
 from .differ import discover_diff_tools, run_modified_files
+from .ignorespec import load_ignore_spec
 from .scanner import scan_directory
 from .terminal import Terminal
 
@@ -41,14 +43,29 @@ def main():
     terminal.info(f"Compare : {compare_path}")
 
     #
+    # Ignore
+    #
+
+    ignore_spec = None
+
+    if args.ignore:
+
+        ignore_spec = load_ignore_spec(args.ignore)
+
+        terminal.info(
+            f"Ignore  : {ignore_spec.pattern_count} padrão(ões) em "
+            f"{', '.join(str(path) for path in args.ignore)}"
+        )
+
+    #
     # Scanner
     #
 
     terminal.section("Criando snapshots")
 
-    snapshot_base = scan_directory(base)
+    snapshot_base = scan_directory(base, ignore_spec)
 
-    snapshot_compare = scan_directory(compare_path)
+    snapshot_compare = scan_directory(compare_path, ignore_spec)
 
     terminal.success(
         "Snapshots criados com sucesso."
@@ -88,6 +105,16 @@ def main():
     ):
 
         terminal.show_files(result)
+
+        #
+        # Etapa 2.1: cópia dos arquivos novos (COMPARE -> BASE)
+        #
+
+        copy_added_files(
+            result,
+            base,
+            terminal,
+        )
 
     #
     # Etapa 3.1

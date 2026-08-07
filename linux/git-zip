@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+#
+# Localiza o projeto
+#
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$SCRIPT_DIR/comparefs"
+
+cd "$PROJECT_DIR"
+
+#
+# Verifica dependência
+#
+
+if ! command -v uv >/dev/null 2>&1; then
+    echo "Erro: uv não encontrado."
+    echo
+    echo "Instale em:"
+    echo "https://docs.astral.sh/uv/"
+    exit 1
+fi
+
+#
+# Garante que o ambiente virtual exista
+#
+
+if [ ! -d ".venv" ]; then
+    echo "Criando ambiente virtual em:"
+    echo "  $PROJECT_DIR/.venv"
+    echo
+
+    uv venv .venv
+fi
+
+#
+# Garante que as dependências estejam instaladas
+#
+
+uv sync
+
+#
+# Executa
+#
+
+exec uv run python git_zip.py  "$@"
+
+
+

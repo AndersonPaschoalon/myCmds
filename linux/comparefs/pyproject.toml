@@ -1,0 +1,18 @@
+[project]
+name = "comparefs"
+version = "0.1.0"
+description = "Ferramenta para comparação de diretórios e repositórios."
+readme = "README.md"
+requires-python = ">=3.11"
+
+dependencies = [
+    "pathspec>=0.12",
+]
+
+[tool.uv]
+package = false
+
+
+
+
+
