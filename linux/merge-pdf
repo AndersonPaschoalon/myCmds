@@ -18,4 +18,4 @@ fi
 
 uv sync
 
-exec uv run python mergepdf.py "$@"
+exec uv run python merge_pdf.py "$@"
