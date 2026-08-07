@@ -1,12 +1,13 @@
 [project]
 name = "comparefs"
 version = "0.1.0"
-description = "Ferramenta para comparação de diretórios e repositórios."
+description = "Venv de dependências das ferramentas em python."
 readme = "README.md"
 requires-python = ">=3.11"
 
 dependencies = [
     "pathspec>=0.12",
+    "pypdf>=5.0.0",
 ]
 
 [tool.uv]
