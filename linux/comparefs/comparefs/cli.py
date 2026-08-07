@@ -39,13 +39,24 @@ A ferramenta executa uma análise em etapas:
    - nvim
    - diff
 
+Opções:
+
+    --ignore ARQUIVO
+        Arquivo com padrões estilo .gitignore (.gitignore,
+        .dockerignore, ou qualquer sintaxe equivalente). Diretórios
+        e arquivos que casem com os padrões são excluídos da
+        comparação (de ambos os lados). Pode ser usado múltiplas
+        vezes para combinar vários arquivos de ignore.
+
 Uso:
 
-    comparefs BASE COMPARE
+    comparefs BASE COMPARE [--ignore ARQUIVO ...]
 
-Exemplo:
+Exemplos:
 
     comparefs ./versao_antiga ./versao_nova
+    comparefs ./versao_antiga ./versao_nova --ignore .gitignore
+    comparefs ./versao_antiga ./versao_nova --ignore .gitignore --ignore .dockerignore
 """
 
 def build_parser() -> ArgumentParser:
@@ -69,6 +80,18 @@ def build_parser() -> ArgumentParser:
         "compare",
         type=Path,
         help="Diretório para comparação.",
+    )
+
+    parser.add_argument(
+        "--ignore",
+        action="append",
+        type=Path,
+        metavar="ARQUIVO",
+        help=(
+            "Arquivo com padrões estilo .gitignore "
+            "(.gitignore, .dockerignore, etc). "
+            "Pode ser usado múltiplas vezes."
+        ),
     )
 
     parser.add_argument(

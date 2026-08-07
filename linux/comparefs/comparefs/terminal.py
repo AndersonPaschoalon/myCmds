@@ -92,6 +92,61 @@ class Terminal:
             if answer in ("n", "no", "nao", "não"):
                 return False
 
+    def ask_copy_mode(self, message: str) -> str:
+        """
+        Pergunta o modo de cópia dos arquivos novos.
+
+        Retorna um de: "yes" (perguntar arquivo por arquivo),
+        "no" (não copiar nada) ou "all" (copiar tudo, sem perguntar).
+        """
+
+        print(message)
+        print(f"  {self.bold('[Y]')} Sim - perguntar arquivo por arquivo (padrão)")
+        print(f"  {self.bold('[N]')} Não - não copiar nenhum arquivo")
+        print(f"  {self.bold('[A]')} Sim para todos - copiar sem perguntar")
+
+        while True:
+
+            answer = input("> ").strip().lower()
+
+            if answer in ("", "y", "yes", "s", "sim"):
+                return "yes"
+
+            if answer in ("n", "no", "nao", "não"):
+                return "no"
+
+            if answer in ("a", "all", "todos", "yesall", "yes-all"):
+                return "all"
+
+    def ask_copy_item(self, path: Path) -> str:
+        """
+        Pergunta se um arquivo específico deve ser copiado.
+
+        Usado dentro do modo "perguntar arquivo por arquivo".
+
+        Retorna um de: "yes", "no", "all" ou "quit".
+        """
+
+        suffix = "[Y/n/a=todos/q=sair]"
+
+        while True:
+
+            answer = input(
+                f"Copiar '{path}'? {suffix} "
+            ).strip().lower()
+
+            if answer in ("", "y", "yes", "s", "sim"):
+                return "yes"
+
+            if answer in ("n", "no", "nao", "não"):
+                return "no"
+
+            if answer in ("a", "all", "todos"):
+                return "all"
+
+            if answer in ("q", "quit", "sair"):
+                return "quit"
+
     def choose(
         self,
         title: str,
