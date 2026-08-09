@@ -100,3 +100,27 @@ def load_ignore_spec(ignore_files: Sequence[Path]) -> IgnoreSpec | None:
         patterns.extend(read_patterns(ignore_file))
 
     return IgnoreSpec(patterns)
+
+
+def build_ignore_spec(
+    ignore_files: Sequence[Path] = (),
+    extra_patterns: Sequence[str] = (),
+) -> IgnoreSpec | None:
+    """
+    Monta um IgnoreSpec combinando:
+
+    - padrões "embutidos" (ex: ".git/" por padrão), via extra_patterns
+    - padrões vindos de arquivos estilo .gitignore, via ignore_files
+
+    Retorna None apenas se não houver nenhum padrão de nenhuma fonte.
+    """
+
+    patterns: list[str] = list(extra_patterns)
+
+    for ignore_file in ignore_files:
+        patterns.extend(read_patterns(ignore_file))
+
+    if not patterns:
+        return None
+
+    return IgnoreSpec(patterns)

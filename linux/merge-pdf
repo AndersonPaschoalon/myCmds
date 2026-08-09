@@ -1,21 +1,56 @@
 #!/usr/bin/env bash
 
 set -euo pipefail
+SCRIPT_FILE="merge_pdf.py"
+
+#
+# Localiza o projeto
+#
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$SCRIPT_DIR/python"
 
-cd "$PROJECT_DIR"
+#
+# Verifica dependência
+#
 
 if ! command -v uv >/dev/null 2>&1; then
     echo "Erro: uv não encontrado."
+    echo
+    echo "Instale em:"
+    echo "https://docs.astral.sh/uv/"
     exit 1
 fi
 
-if [ ! -d ".venv" ]; then
-    uv venv .venv
+#
+# Garante que o ambiente virtual exista
+#
+# Importante: usamos --project "$PROJECT_DIR" em vez de "cd" para o
+# diretório do projeto. Um "cd" aqui mudaria o diretório de trabalho
+# do processo, e qualquer caminho relativo passado pelo usuário
+# (ex: compare-fs pastaA pastaB) seria resolvido contra PROJECT_DIR
+# em vez do diretório de onde o comando foi chamado.
+#
+
+if [ ! -d "$PROJECT_DIR/.venv" ]; then
+    echo "Criando ambiente virtual em:"
+    echo "  $PROJECT_DIR/.venv"
+    echo
+
+    uv venv --project "$PROJECT_DIR" "$PROJECT_DIR/.venv"
 fi
 
-uv sync
+#
+# Garante que as dependências estejam instaladas
+#
 
-exec uv run python merge_pdf.py "$@"
+uv sync --project "$PROJECT_DIR"
+
+#
+# Executa
+#
+# O cwd do usuário é preservado; apenas apontamos o uv para o
+# projeto e para o script via caminho absoluto.
+#
+
+exec uv run --project "$PROJECT_DIR" python "$PROJECT_DIR/$SCRIPT_FILE" "$@"

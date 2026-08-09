@@ -4,7 +4,7 @@ from .cli import parse_args
 from .comparer import compare
 from .copier import copy_added_files
 from .differ import discover_diff_tools, run_modified_files
-from .ignorespec import load_ignore_spec
+from .ignorespec import build_ignore_spec
 from .scanner import scan_directory
 from .terminal import Terminal
 
@@ -45,17 +45,28 @@ def main():
     #
     # Ignore
     #
+    # .git/ é sempre ignorado por padrão (independente de --ignore),
+    # a menos que --cmp-dot-git seja informado.
+    #
 
-    ignore_spec = None
+    extra_patterns = [] if args.cmp_dot_git else [".git/"]
+
+    ignore_spec = build_ignore_spec(
+        ignore_files=args.ignore or [],
+        extra_patterns=extra_patterns,
+    )
 
     if args.ignore:
-
-        ignore_spec = load_ignore_spec(args.ignore)
 
         terminal.info(
             f"Ignore  : {ignore_spec.pattern_count} padrão(ões) em "
             f"{', '.join(str(path) for path in args.ignore)}"
+            + ("" if args.cmp_dot_git else " (+ .git/)")
         )
+
+    elif not args.cmp_dot_git:
+
+        terminal.info("Ignore  : .git/ (padrão)")
 
     #
     # Scanner

@@ -48,15 +48,21 @@ Opções:
         comparação (de ambos os lados). Pode ser usado múltiplas
         vezes para combinar vários arquivos de ignore.
 
+    --cmp-dot-git
+        Inclui o diretório .git/ na comparação. Por padrão, .git/
+        é sempre ignorado (independente de --ignore), pois
+        raramente faz sentido comparar objetos internos do git.
+
 Uso:
 
-    comparefs BASE COMPARE [--ignore ARQUIVO ...]
+    comparefs BASE COMPARE [--ignore ARQUIVO ...] [--cmp-dot-git]
 
 Exemplos:
 
     comparefs ./versao_antiga ./versao_nova
     comparefs ./versao_antiga ./versao_nova --ignore .gitignore
     comparefs ./versao_antiga ./versao_nova --ignore .gitignore --ignore .dockerignore
+    comparefs ./versao_antiga ./versao_nova --cmp-dot-git
 """
 
 def build_parser() -> ArgumentParser:
@@ -91,6 +97,15 @@ def build_parser() -> ArgumentParser:
             "Arquivo com padrões estilo .gitignore "
             "(.gitignore, .dockerignore, etc). "
             "Pode ser usado múltiplas vezes."
+        ),
+    )
+
+    parser.add_argument(
+        "--cmp-dot-git",
+        action="store_true",
+        help=(
+            "Inclui o diretório .git/ na comparação. "
+            "Por padrão, .git/ é sempre ignorado."
         ),
     )
 
